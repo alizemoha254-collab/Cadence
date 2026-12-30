@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexFocus — Personal Discipline & Deep Work</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0f17',
+            surface: '#111827',
+            surfaceHover: '#1a2234',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+    body {
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.35s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Header & Top KPI Dashboard -->
+    <header class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5 pb-6 border-b border-slate-800/80">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/10">
+          <i data-lucide="target" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white">ApexFocus</h1>
+          <p id="currentDateLabel" class="text-xs text-slate-400 font-medium"></p>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 w-full xl:w-auto">
+        <!-- Today's Deep Work -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 flex items-center gap-3 min-w-[165px]">
+          <div class="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Deep Work</p>
+            <p id="kpiDeepWork" class="text-lg font-bold text-white font-mono">0.0h</p>
+          </div>
+        </div>
+
+        <!-- Current Streak -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 flex items-center gap-3 min-w-[165px]">
+          <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <i data-lucide="flame" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Streak</p>
+            <p id="kpiStreak" class="text-lg font-bold text-white font-mono">0 days</p>
+          </div>
+        </div>
+
+        <!-- Today's Completion -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 flex items-center gap-3 min-w-[165px]">
+          <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Completion</p>
+            <p id="kpiCompletion" class="text-lg font-bold text-emerald-400 font-mono">0%</p>
+          </div>
+        </div>
+
+        <!-- Today's Mood -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-3 flex items-center gap-3 min-w-[165px]">
+          <div class="p-2 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <i data-lucide="smile" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Today's Mood</p>
+            <p id="kpiMood" class="text-base font-bold text-slate-200 truncate">Not set</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Insights & Pattern Tracking Bar -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+          <h2 class="text-sm font-semibold text-slate-100 uppercase tracking-wider">Insights & Pattern Tracking</h2>
+        </div>
+
+        <!-- Weekly / Monthly Toggle -->
+        <div class="inline-flex p-1 bg-slate-950 rounded-xl border border-slate-800 self-start sm:self-auto">
+          <button type="button" data-insight-range="week"
+            class="insight-range-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-white transition">
+            Weekly
+          </button>
+          <button type="button" data-insight-range="month"
+            class="insight-range-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+            Monthly
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Metric Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+          <p id="insightHoursLabel" class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Deep Work (Last 7 Days)</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="insightHoursValue" class="text-2xl font-bold font-mono text-indigo-300">0.0h</span>
+            <span id="insightHoursDelta" class="text-xs font-mono font-medium text-slate-400">vs 0.0h prev</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-900 rounded-full mt-2.5 overflow-hidden border border-slate-800">
+            <div id="insightHoursBar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+          <p id="insightHabitLabel" class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Avg Habit Completion</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="insightHabitValue" class="text-2xl font-bold font-mono text-emerald-400">0%</span>
+            <span id="insightHabitDays" class="text-xs text-slate-400">0 / 7 days at 80%+</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-900 rounded-full mt-2.5 overflow-hidden border border-slate-800">
+            <div id="insightHabitBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Most Common Mood</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="insightMoodValue" class="text-2xl font-bold text-sky-300">—</span>
+            <span id="insightMoodCount" class="text-xs text-slate-400">0 check-ins</span>
+          </div>
+          <p id="insightSlipSummary" class="text-[11px] text-rose-300/90 mt-2 truncate">No focus slips logged yet</p>
+        </div>
+      </div>
+
+      <!-- Mood vs Discipline Correlation Banner -->
+      <div class="flex items-start gap-3 bg-indigo-500/10 border border-indigo-500/20 rounded-xl px-4 py-3">
+        <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400 shrink-0 mt-0.5"></i>
+        <p id="moodCorrelationText" class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+          Log your mood and habits for a couple of days to unlock automatic Mood vs. Discipline correlation insights.
+        </p>
+      </div>
+
+      <!-- 90-Day GitHub-Style Consistency Heatmap -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs font-semibold text-slate-300">90-Day Consistency Heatmap</span>
+          <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+            <span>Less</span>
+            <span class="w-3 h-3 rounded-sm bg-slate-900 border border-slate-800"></span>
+            <span class="w-3 h-3 rounded-sm bg-indigo-900/70 border border-indigo-700/50"></span>
+            <span class="w-3 h-3 rounded-sm bg-emerald-900/80 border border-emerald-700/50"></span>
+            <span class="w-3 h-3 rounded-sm bg-emerald-500 border border-emerald-400"></span>
+            <span>80%+</span>
+          </div>
+        </div>
+        <div id="heatmapGrid" class="grid grid-flow-col grid-rows-7 gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- LEFT COLUMN: Top 3 Priorities, Deep Work Timer, Ambient Audio, Mood/Journal, Session Log (5 cols) -->
+      <section class="lg:col-span-5 space-y-6">
+
+        <!-- Daily Top 3 Priorities -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="star" class="w-4 h-4 text-amber-400"></i>
+              <h2 class="text-sm font-semibold text-slate-100 uppercase tracking-wider">Today's Top 3 Priorities</h2>
+            </div>
+            <span id="top3Counter" class="text-[11px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+              0 / 3
+            </span>
+          </div>
+
+          <ul id="top3List" class="space-y-2 mb-3"></ul>
+
+          <form id="top3Form" class="flex gap-2">
+            <input id="top3Input" type="text" placeholder="Pin a non-negotiable priority..."
+              class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 transition" />
+            <button id="top3AddBtn" type="submit"
+              class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium transition shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
+              Pin
+            </button>
+          </form>
+        </div>
+
+        <!-- Timer Card -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="timer" class="w-4 h-4 text-indigo-400"></i>
+              <h2 class="text-sm font-semibold text-slate-100 uppercase tracking-wider">Deep Work Timer</h2>
+            </div>
+            <span id="timerModeBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+              Deep Work
+            </span>
+          </div>
+
+          <!-- Preset Mode Buttons -->
+          <div class="grid grid-cols-3 gap-2 mb-6">
+            <button data-preset="25" data-label="Pomodoro" data-is-break="false"
+              class="preset-btn py-2 px-3 rounded-lg text-xs font-medium border border-slate-800 bg-slate-950/60 text-slate-300 hover:bg-slate-800 transition">
+              25m Pomodoro
+            </button>
+            <button data-preset="50" data-label="Deep Work" data-is-break="false"
+              class="preset-btn py-2 px-3 rounded-lg text-xs font-medium border border-indigo-500/60 bg-indigo-500/15 text-indigo-200 transition">
+              50m Deep Work
+            </button>
+            <button data-preset="10" data-label="Break" data-is-break="true"
+              class="preset-btn py-2 px-3 rounded-lg text-xs font-medium border border-slate-800 bg-slate-950/60 text-slate-300 hover:bg-slate-800 transition">
+              10m Break
+            </button>
+          </div>
+
+          <!-- Circular Countdown Display -->
+          <div class="relative flex items-center justify-center my-4">
+            <svg class="w-52 h-52" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="88" stroke="#1e293b" stroke-width="8" fill="transparent" />
+              <circle id="timerRing" class="progress-ring__circle" cx="100" cy="100" r="88"
+                stroke="#6366f1" stroke-width="8" stroke-linecap="round" fill="transparent"
+                stroke-dasharray="552.92" stroke-dashoffset="0" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="timerDisplay" class="text-5xl font-bold font-mono tracking-tight text-white">50:00</span>
+              <span id="timerStatusText" class="text-xs text-slate-400 mt-1.5 font-medium">Ready to focus</span>
+            </div>
+          </div>
+
+          <!-- Current Focus Task Input -->
+          <div class="mt-5">
+            <label for="focusTaskInput" class="sr-only">Current focus task</label>
+            <div class="relative">
+              <i data-lucide="crosshair" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="focusTaskInput" type="text" placeholder="What are you focusing on right now?"
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition" />
+            </div>
+          </div>
+
+          <!-- Custom Time Input -->
+          <div class="flex items-center gap-2 mt-3">
+            <div class="relative flex-1">
+              <input id="customMinutesInput" type="number" min="1" max="240" placeholder="Custom minutes (e.g. 90)"
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+            </div>
+            <button id="setCustomTimeBtn"
+              class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Set Time
+            </button>
+          </div>
+
+          <!-- Controls -->
+          <div class="grid grid-cols-3 gap-2.5 mt-5">
+            <button id="startTimerBtn"
+              class="col-span-2 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-900/30 transition">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>Start</span>
+            </button>
+            <button id="pauseTimerBtn" disabled
+              class="hidden col-span-2 items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold shadow-lg shadow-amber-900/30 transition">
+              <i data-lucide="pause" class="w-4 h-4 fill-current"></i>
+              <span>Pause</span>
+            </button>
+            <button id="resetTimerBtn"
+              class="flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <!-- Distraction / Slip Counter (Friction Log) -->
+          <div class="mt-5 pt-4 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-2">
+              <span class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-rose-400">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                Log a Focus Slip
+              </span>
+              <span id="todaySlipsBadge" class="text-[11px] text-slate-400 font-mono">0 today</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <button type="button" data-slip="Phone"
+                class="slip-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-rose-500/50 hover:text-rose-200 transition">
+                Phone
+              </button>
+              <button type="button" data-slip="Fatigue"
+                class="slip-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-rose-500/50 hover:text-rose-200 transition">
+                Fatigue
+              </button>
+              <button type="button" data-slip="Overwhelmed"
+                class="slip-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-rose-500/50 hover:text-rose-200 transition">
+                Overwhelmed
+              </button>
+              <button type="button" data-slip="Interrupted"
+                class="slip-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-300 hover:border-rose-500/50 hover:text-rose-200 transition">
+                Interrupted
+              </button>
+            </div>
+          </div>
+
+          <!-- Built-in Ambient Focus Audio -->
+          <div class="mt-4 pt-4 border-t border-slate-800/80">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <i data-lucide="headphones" class="w-3.5 h-3.5 text-indigo-400"></i>
+                Ambient Focus Audio
+              </span>
+              <div class="flex items-center gap-2.5">
+                <label class="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none">
+                  <input id="syncAudioWithTimer" type="checkbox" checked class="accent-indigo-500 rounded cursor-pointer" />
+                  <span>Sync w/ Timer</span>
+                </label>
+                <span id="audioStatusLabel" class="text-[11px] text-slate-500 font-mono">Off</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-2.5">
+              <button type="button" data-sound="off"
+                class="sound-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium border border-indigo-500/60 bg-indigo-500/15 text-indigo-200 transition">
+                Off
+              </button>
+              <button type="button" data-sound="brown"
+                class="sound-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+                Brown
+              </button>
+              <button type="button" data-sound="pink"
+                class="sound-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+                Pink
+              </button>
+              <button type="button" data-sound="white"
+                class="sound-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+                White
+              </button>
+              <button type="button" data-sound="rain"
+                class="sound-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+                Rain
+              </button>
+              <button type="button" data-sound="wind"
+                class="sound-btn py-1.5 px-1.5 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+                Wind
+              </button>
+              <button type="button" data-sound="binaural"
+                class="col-span-3 sm:col-span-6 py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition sound-btn">
+                40Hz Gamma Binaural Focus (Headphones)
+              </button>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="volume-1" class="w-3.5 h-3.5 text-slate-500"></i>
+              <input id="audioVolumeSlider" type="range" min="0" max="1" step="0.02" value="0.25"
+                class="flex-1 accent-indigo-500 h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-500"></i>
+            </div>
+          </div>
+
+          <button id="completeNowBtn"
+            class="w-full mt-3 py-1.5 text-[11px] font-medium text-slate-500 hover:text-indigo-400 transition">
+            Log completed session manually (ends current countdown)
+          </button>
+        </div>
+
+        <!-- Daily Mood Check-in & Guided Journal Card -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="book-open" class="w-4 h-4 text-sky-400"></i>
+              <h3 class="text-sm font-semibold text-slate-100 uppercase tracking-wider">Guided Mood & Journal</h3>
+            </div>
+            <span id="journalDateBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20">
+              Today
+            </span>
+          </div>
+
+          <!-- Mood Selector -->
+          <p class="text-xs text-slate-400 mb-2.5">How are you feeling?</p>
+          <div id="moodSelector" class="grid grid-cols-5 gap-1.5 mb-4">
+            <button type="button" data-mood="Focused"
+              class="mood-btn flex flex-col items-center gap-1 py-2 px-1 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+              <i data-lucide="crosshair" class="w-4 h-4"></i>
+              <span class="text-[10px] font-medium">Focused</span>
+            </button>
+            <button type="button" data-mood="Energized"
+              class="mood-btn flex flex-col items-center gap-1 py-2 px-1 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span class="text-[10px] font-medium">Energized</span>
+            </button>
+            <button type="button" data-mood="Calm"
+              class="mood-btn flex flex-col items-center gap-1 py-2 px-1 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+              <span class="text-[10px] font-medium">Calm</span>
+            </button>
+            <button type="button" data-mood="Tired"
+              class="mood-btn flex flex-col items-center gap-1 py-2 px-1 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+              <i data-lucide="battery-low" class="w-4 h-4"></i>
+              <span class="text-[10px] font-medium">Tired</span>
+            </button>
+            <button type="button" data-mood="Stressed"
+              class="mood-btn flex flex-col items-center gap-1 py-2 px-1 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition">
+              <i data-lucide="cloud-lightning" class="w-4 h-4"></i>
+              <span class="text-[10px] font-medium">Stressed</span>
+            </button>
+          </div>
+
+          <!-- Structured Prompt Chips -->
+          <div class="mb-2.5">
+            <p class="text-[11px] text-slate-500 mb-1.5">Insert a guided prompt:</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-prompt="Morning Intention: What is the 1 thing that makes today a win?&#10;"
+                class="prompt-btn text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-amber-300/90 hover:border-amber-500/40 transition">
+                + Morning Intention
+              </button>
+              <button type="button" data-prompt="Evening Review: What distracted me today, and how will I block it tomorrow?&#10;"
+                class="prompt-btn text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-indigo-300/90 hover:border-indigo-500/40 transition">
+                + Evening Review
+              </button>
+              <button type="button" data-prompt="Energy Check: What drained me and what gave me energy today?&#10;"
+                class="prompt-btn text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-emerald-300/90 hover:border-emerald-500/40 transition">
+                + Energy Check
+              </button>
+            </div>
+          </div>
+
+          <textarea id="journalTextarea" rows="5"
+            placeholder="Write how you're feeling today, what went well, or click a prompt above to start..."
+            class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 resize-none transition leading-relaxed"></textarea>
+
+          <div class="flex items-center justify-between mt-3">
+            <span id="journalSaveStatus" class="text-[11px] text-slate-500">Auto-saves as you type</span>
+            <button id="saveJournalBtn" type="button"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Save Entry</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Today's Deep Work Session Log -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="history" class="w-4 h-4 text-emerald-400"></i>
+              <h3 class="text-sm font-semibold text-slate-100 uppercase tracking-wider">Today's Focus Log</h3>
+            </div>
+            <span id="todayLogTotal" class="text-xs font-mono text-indigo-300 font-medium">0 min</span>
+          </div>
+          <div id="sessionLogList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Routine Habit Blocks + Interactive Calendar & Planner (7 cols) -->
+      <section class="lg:col-span-7 space-y-6">
+
+        <!-- Daily Discipline & Routine Habit Tracker -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+              <h2 class="text-sm font-semibold text-slate-100 uppercase tracking-wider">Daily Non-Negotiables</h2>
+            </div>
+            <span class="text-[11px] text-slate-400">
+              Hit <span class="text-emerald-400 font-semibold">80%+</span> to keep your streak alive
+            </span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span id="habitProgressLabel" class="text-slate-300 font-medium">0 of 0 completed</span>
+              <span id="habitProgressPct" class="font-mono font-semibold text-emerald-400">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+              <div id="habitProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Routine Mode Filter Tabs -->
+          <div id="routineFilterTabs" class="grid grid-cols-4 gap-1.5 mb-4 p-1 bg-slate-950/80 rounded-xl border border-slate-800">
+            <button type="button" data-filter="All"
+              class="routine-tab py-1.5 px-2 rounded-lg text-xs font-medium bg-slate-800 text-white transition">
+              All
+            </button>
+            <button type="button" data-filter="Morning"
+              class="routine-tab py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+              Morning
+            </button>
+            <button type="button" data-filter="Deep Work"
+              class="routine-tab py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+              Deep Work
+            </button>
+            <button type="button" data-filter="Evening"
+              class="routine-tab py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+              Evening
+            </button>
+          </div>
+
+          <!-- Habit Checklist -->
+          <ul id="habitList" class="space-y-2 mb-4"></ul>
+
+          <!-- Add New Habit Form -->
+          <form id="addHabitForm" class="flex flex-col sm:flex-row gap-2">
+            <select id="newHabitCategory"
+              class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 transition sm:w-36">
+              <option value="Morning">Morning</option>
+              <option value="Deep Work">Deep Work</option>
+              <option value="Evening">Evening</option>
+            </select>
+            <input id="newHabitInput" type="text" placeholder="Add a daily non-negotiable habit..."
+              class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition" />
+            <button type="submit"
+              class="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Interactive Calendar & Daily Planner -->
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="calendar-days" class="w-4 h-4 text-indigo-400"></i>
+              <h2 class="text-sm font-semibold text-slate-100 uppercase tracking-wider">Calendar & Time-Block Planner</h2>
+            </div>
+
+            <!-- Month Navigation -->
+            <div class="flex items-center gap-2">
+              <button id="prevMonthBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Previous month">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <span id="calendarMonthLabel" class="text-sm font-semibold text-white min-w-[130px] text-center"></span>
+              <button id="nextMonthBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Next month">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button id="todayBtn" class="ml-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700 transition">
+                Today
+              </button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-400 mb-3">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 80%+ Discipline Hit
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-indigo-400"></span> Deep Work Logged
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span> Scheduled Block
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span> Journal / Mood
+            </span>
+          </div>
+
+          <!-- Weekday Headers -->
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+
+          <!-- Calendar Grid -->
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 mb-6"></div>
+
+          <!-- Selected Date Time-Block Planner -->
+          <div class="border-t border-slate-800 pt-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 id="selectedDateHeading" class="text-sm font-semibold text-white"></h3>
+              <span id="selectedDateStats" class="text-xs text-slate-400 font-mono"></span>
+            </div>
+
+            <!-- Add Event Form -->
+            <form id="addEventForm" class="flex flex-col sm:flex-row gap-2 mb-4">
+              <input id="eventTimeInput" type="time" value="09:00"
+                class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 transition sm:w-32" />
+              <input id="eventTitleInput" type="text" placeholder="Add time-blocked task or event..."
+                class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
+              <button type="submit"
+                class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Block</span>
+              </button>
+            </form>
+
+            <!-- Event List -->
+            <div id="eventList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium">
+    <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'apexfocus_state_v1';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 88;
+
+      const MOOD_STYLES = {
+        Focused:   'bg-indigo-500/20 border-indigo-500 text-indigo-300',
+        Energized: 'bg-emerald-500/20 border-emerald-500 text-emerald-300',
+        Calm:      'bg-sky-500/20 border-sky-500 text-sky-300',
+        Tired:     'bg-amber-500/20 border-amber-500 text-amber-300',
+        Stressed:  'bg-rose-500/20 border-rose-500 text-rose-300'
+      };
+
+      const MOOD_TEXT_COLORS = {
+        Focused:   'text-indigo-400',
+        Energized: 'text-emerald-400',
+        Calm:      'text-sky-400',
+        Tired:     'text-amber-400',
+        Stressed:  'text-rose-400'
+      };
+
+      const CATEGORY_BADGES = {
+        'Morning':   'bg-amber-500/10 text-amber-300 border-amber-500/20',
+        'Deep Work': 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20',
+        'Evening':   'bg-sky-500/10 text-sky-300 border-sky-500/20'
+      };
+
+      function getDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatDisplayDate(key) {
+        const date = parseDateKey(key);
+        return date.toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+      }
+
+      function formatTime12(time24) {
+        if (!time24) return '';
+        const [hStr, mStr] = time24.split(':');
+        let h = Number(hStr);
+        const suffix = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${mStr} ${suffix}`;
+      }
+
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      const defaultState = {
+        habits: [
+          { id: 'h1', name: 'No Phone First Hour', category: 'Morning' },
+          { id: 'h2', name: 'Workout (Calisthenics / Run)', category: 'Morning' },
+          { id: 'h3', name: '2 Hours Deep Work', category: 'Deep Work' },
+          { id: 'h4', name: 'Read 20 Pages', category: 'Evening' },
+          { id: 'h5', name: 'Plan Tomorrow Before Bed', category: 'Evening' }
+        ],
+        habitCompletions: {},
+        deepWorkLogs: {},
+        events: {},
+        journals: {},
+        topPriorities: {},
+        slips: {}
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          const habits = Array.isArray(parsed.habits)
+            ? parsed.habits.map(h => ({ ...h, category: h.category || 'Morning' }))
+            : structuredClone(defaultState.habits);
+          return {
+            habits,
+            habitCompletions: parsed.habitCompletions || {},
+            deepWorkLogs: parsed.deepWorkLogs || {},
+            events: parsed.events || {},
+            journals: parsed.journals || {},
+            topPriorities: parsed.topPriorities || {},
+            slips: parsed.slips || {}
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      let state = loadState();
+      const todayKey = getDateKey(new Date());
+      let selectedDateKey = todayKey;
+      let viewDate = new Date();
+      viewDate.setDate(1);
+      let activeRoutineFilter = 'All';
+      let insightRange = 'week';
+
+      // Timer state
+      let timerTotalSeconds = 50 * 60;
+      let timerRemainingSeconds = 50 * 60;
+      let timerInterval = null;
+      let isBreakMode = false;
+      let currentModeLabel = 'Deep Work';
+
+      // Ambient Audio state
+      let audioCtx = null;
+      let audioNodes = [];
+      let audioGain = null;
+      let selectedSound = 'off';
+      let isAudioPlaying = false;
+
+      // DOM elements
+      const currentDateLabel = document.getElementById('currentDateLabel');
+      const kpiDeepWork = document.getElementById('kpiDeepWork');
+      const kpiStreak = document.getElementById('kpiStreak');
+      const kpiCompletion = document.getElementById('kpiCompletion');
+      const kpiMood = document.getElementById('kpiMood');
+
+      const insightHoursLabel = document.getElementById('insightHoursLabel');
+      const insightHoursValue = document.getElementById('insightHoursValue');
+      const insightHoursDelta = document.getElementById('insightHoursDelta');
+      const insightHoursBar = document.getElementById('insightHoursBar');
+      const insightHabitValue = document.getElementById('insightHabitValue');
+      const insightHabitDays = document.getElementById('insightHabitDays');
+      const insightHabitBar = document.getElementById('insightHabitBar');
+      const insightMoodValue = document.getElementById('insightMoodValue');
+      const insightMoodCount = document.getElementById('insightMoodCount');
+      const insightSlipSummary = document.getElementById('insightSlipSummary');
+      const moodCorrelationText = document.getElementById('moodCorrelationText');
+      const heatmapGrid = document.getElementById('heatmapGrid');
+
+      const top3Counter = document.getElementById('top3Counter');
+      const top3List = document.getElementById('top3List');
+      const top3Form = document.getElementById('top3Form');
+      const top3Input = document.getElementById('top3Input');
+      const top3AddBtn = document.getElementById('top3AddBtn');
+
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerStatusText = document.getElementById('timerStatusText');
+      const timerModeBadge = document.getElementById('timerModeBadge');
+      const timerRing = document.getElementById('timerRing');
+      const focusTaskInput = document.getElementById('focusTaskInput');
+      const customMinutesInput = document.getElementById('customMinutesInput');
+      const setCustomTimeBtn = document.getElementById('setCustomTimeBtn');
+      const startTimerBtn = document.getElementById('startTimerBtn');
+      const pauseTimerBtn = document.getElementById('pauseTimerBtn');
+      const resetTimerBtn = document.getElementById('resetTimerBtn');
+      const completeNowBtn = document.getElementById('completeNowBtn');
+      const todaySlipsBadge = document.getElementById('todaySlipsBadge');
+      const sessionLogList = document.getElementById('sessionLogList');
+      const todayLogTotal = document.getElementById('todayLogTotal');
+
+      const syncAudioWithTimer = document.getElementById('syncAudioWithTimer');
+      const audioStatusLabel = document.getElementById('audioStatusLabel');
+      const audioVolumeSlider = document.getElementById('audioVolumeSlider');
+
+      const journalDateBadge = document.getElementById('journalDateBadge');
+      const moodSelector = document.getElementById('moodSelector');
+      const journalTextarea = document.getElementById('journalTextarea');
+      const journalSaveStatus = document.getElementById('journalSaveStatus');
+      const saveJournalBtn = document.getElementById('saveJournalBtn');
+
+      const routineFilterTabs = document.getElementById('routineFilterTabs');
+      const habitList = document.getElementById('habitList');
+      const addHabitForm = document.getElementById('addHabitForm');
+      const newHabitCategory = document.getElementById('newHabitCategory');
+      const newHabitInput = document.getElementById('newHabitInput');
+      const habitProgressLabel = document.getElementById('habitProgressLabel');
+      const habitProgressPct = document.getElementById('habitProgressPct');
+      const habitProgressBar = document.getElementById('habitProgressBar');
+
+      const calendarMonthLabel = document.getElementById('calendarMonthLabel');
+      const calendarGrid = document.getElementById('calendarGrid');
+      const prevMonthBtn = document.getElementById('prevMonthBtn');
+      const nextMonthBtn = document.getElementById('nextMonthBtn');
+      const todayBtn = document.getElementById('todayBtn');
+      const selectedDateHeading = document.getElementById('selectedDateHeading');
+      const selectedDateStats = document.getElementById('selectedDateStats');
+      const addEventForm = document.getElementById('addEventForm');
+      const eventTimeInput = document.getElementById('eventTimeInput');
+      const eventTitleInput = document.getElementById('eventTitleInput');
+      const eventList = document.getElementById('eventList');
+
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      let toastTimeout = null;
+      let journalDebounce = null;
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3000);
+      }
+
+      // INSIGHTS & PATTERN TRACKING
+      function getDateRangeKeys(daysBack, offsetDays = 0) {
+        const keys = [];
+        for (let i = daysBack - 1; i >= 0; i--) {
+          const d = new Date();
+          d.setHours(0, 0, 0, 0);
+          d.setDate(d.getDate() - i - offsetDays);
+          keys.push(getDateKey(d));
+        }
+        return keys;
+      }
+
+      function renderInsights() {
+        const span = insightRange === 'week' ? 7 : 30;
+        const currentKeys = getDateRangeKeys(span, 0);
+        const prevKeys = getDateRangeKeys(span, span);
+
+        const currMins = currentKeys.reduce((sum, k) => sum + getDeepWorkMinutes(k), 0);
+        const prevMins = prevKeys.reduce((sum, k) => sum + getDeepWorkMinutes(k), 0);
+        const currHrs = currMins / 60;
+        const prevHrs = prevMins / 60;
+
+        insightHoursLabel.textContent = insightRange === 'week'
+          ? 'Deep Work (Last 7 Days)'
+          : 'Deep Work (Last 30 Days)';
+        insightHoursValue.textContent = `${currHrs.toFixed(1)}h`;
+        const diff = currHrs - prevHrs;
+        const sign = diff > 0 ? '+' : '';
+        insightHoursDelta.textContent = prevHrs > 0
+          ? `${sign}${diff.toFixed(1)}h vs prev (${prevHrs.toFixed(1)}h)`
+          : `vs 0.0h prev`;
+        const targetHrs = insightRange === 'week' ? 14 : 60;
+        insightHoursBar.style.width = `${Math.min(100, Math.round((currHrs / targetHrs) * 100))}%`;
+
+        const activeHabitDays = currentKeys.filter(k => (state.habitCompletions[k] || []).length > 0 || k === todayKey);
+        const avgPct = activeHabitDays.length > 0
+          ? Math.round(activeHabitDays.reduce((sum, k) => sum + getCompletionPct(k), 0) / activeHabitDays.length)
+          : 0;
+        const hitDays = currentKeys.filter(k => getCompletionPct(k) >= 80).length;
+
+        insightHabitValue.textContent = `${avgPct}%`;
+        insightHabitDays.textContent = `${hitDays} / ${span} days at 80%+`;
+        insightHabitBar.style.width = `${avgPct}%`;
+
+        const moodCounts = {};
+        const slipCounts = {};
+        currentKeys.forEach(k => {
+          const m = state.journals[k]?.mood;
+          if (m) moodCounts[m] = (moodCounts[m] || 0) + 1;
+          (state.slips[k] || []).forEach(s => {
+            slipCounts[s.reason] = (slipCounts[s.reason] || 0) + 1;
+          });
+        });
+
+        const moodEntries = Object.entries(moodCounts).sort((a, b) => b[1] - a[1]);
+        if (moodEntries.length > 0) {
+          const [topMood, count] = moodEntries[0];
+          insightMoodValue.textContent = topMood;
+          insightMoodValue.className = `text-2xl font-bold ${MOOD_TEXT_COLORS[topMood] || 'text-sky-300'}`;
+          insightMoodCount.textContent = `${count} ${count === 1 ? 'day' : 'days'}`;
+        } else {
+          insightMoodValue.textContent = '—';
+          insightMoodValue.className = 'text-2xl font-bold text-slate-400';
+          insightMoodCount.textContent = '0 check-ins';
+        }
+
+        const slipEntries = Object.entries(slipCounts).sort((a, b) => b[1] - a[1]);
+        if (slipEntries.length > 0) {
+          const [topSlip, count] = slipEntries[0];
+          const totalSlips = slipEntries.reduce((s, x) => s + x[1], 0);
+          insightSlipSummary.textContent = `Top slip: ${topSlip} (${count} of ${totalSlips} slips)`;
+        } else {
+          insightSlipSummary.textContent = 'No focus slips logged yet';
+        }
+
+        const todaySlips = (state.slips[todayKey] || []).length;
+        todaySlipsBadge.textContent = `${todaySlips} today`;
+
+        const moodStats = {};
+        Object.keys(state.journals).forEach(k => {
+          const mood = state.journals[k]?.mood;
+          if (!mood) return;
+          if (!moodStats[mood]) moodStats[mood] = { sum: 0, count: 0 };
+          moodStats[mood].sum += getCompletionPct(k);
+          moodStats[mood].count += 1;
+        });
+
+        const rankedMoods = Object.entries(moodStats)
+          .map(([mood, s]) => ({ mood, avg: Math.round(s.sum / s.count), count: s.count }))
+          .sort((a, b) => b.avg - a.avg);
+
+        if (rankedMoods.length >= 2) {
+          const best = rankedMoods[0];
+          const worst = rankedMoods[rankedMoods.length - 1];
+          moodCorrelationText.innerHTML =
+            `On days you log <strong class="${MOOD_TEXT_COLORS[best.mood] || 'text-emerald-300'}">${escapeHtml(best.mood)}</strong>, you hit an average of <strong class="text-white">${best.avg}%</strong> of your habits (${best.count}d). On <strong class="${MOOD_TEXT_COLORS[worst.mood] || 'text-rose-300'}">${escapeHtml(worst.mood)}</strong> days, you average <strong class="text-white">${worst.avg}%</strong> (${worst.count}d).`;
+        } else if (rankedMoods.length === 1) {
+          const only = rankedMoods[0];
+          moodCorrelationText.innerHTML =
+            `On <strong class="${MOOD_TEXT_COLORS[only.mood] || 'text-sky-300'}">${escapeHtml(only.mood)}</strong> days, you're averaging <strong class="text-white">${only.avg}%</strong> habit completion (${only.count}d). Log another mood to compare patterns.`;
+        } else {
+          moodCorrelationText.textContent =
+            'Log your mood and habits across a few days to unlock automatic Mood vs. Discipline correlation insights.';
+        }
+
+        const heatKeys = getDateRangeKeys(90, 0);
+        heatmapGrid.innerHTML = heatKeys.map(k => {
+          const pct = getCompletionPct(k);
+          const mins = getDeepWorkMinutes(k);
+          let cls = 'bg-slate-900 border-slate-800/80';
+          if (pct >= 80) {
+            cls = 'bg-emerald-500 border-emerald-400 shadow-sm shadow-emerald-500/20';
+          } else if (pct >= 40) {
+            cls = 'bg-emerald-900/80 border-emerald-700/60';
+          } else if (mins > 0 || pct > 0) {
+            cls = 'bg-indigo-900/70 border-indigo-700/60';
+          }
+          const isTodayRing = k === todayKey ? 'ring-1 ring-white/70' : '';
+          const title = `${k}: ${pct}% habits • ${(mins / 60).toFixed(1)}h focus`;
+          return `<div title="${escapeHtml(title)}" class="w-3.5 h-3.5 rounded-sm border ${cls} ${isTodayRing} transition hover:scale-125"></div>`;
+        }).join('');
+      }
+
+      document.querySelectorAll('.insight-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          insightRange = btn.dataset.insightRange;
+          document.querySelectorAll('.insight-range-btn').forEach(b => {
+            b.className = 'insight-range-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+          });
+          btn.className = 'insight-range-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-white transition';
+          renderInsights();
+        });
+      });
+
+      // DISTRACTION / SLIP COUNTER
+      document.querySelectorAll('.slip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const reason = btn.dataset.slip;
+          if (!state.slips[todayKey]) state.slips[todayKey] = [];
+          state.slips[todayKey].push({
+            id: uid(),
+            reason,
+            at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          saveState();
+          renderInsights();
+          showToast(`Slip logged: ${reason}`);
+        });
+      });
+
+      // GUIDED JOURNAL PROMPTS
+      document.querySelectorAll('.prompt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const promptText = btn.dataset.prompt;
+          const current = journalTextarea.value;
+          journalTextarea.value = current.trim()
+            ? `${current.trim()}\n\n${promptText}`
+            : promptText;
+          journalTextarea.focus();
+          persistJournal(false);
+        });
+      });
+
+      // AMBIENT FOCUS AUDIO (Web Audio API — Brown, Pink, White, Rain, Wind, 40Hz Binaural)
+      function stopAmbientAudio() {
+        audioNodes.forEach(node => {
+          try { if (typeof node.stop === 'function') node.stop(); } catch {}
+          try { node.disconnect(); } catch {}
+        });
+        audioNodes = [];
+        audioGain = null;
+        isAudioPlaying = false;
+      }
+
+      function createNoiseBuffer(ctx, type) {
+        const bufferSize = ctx.sampleRate * 4;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+
+        if (type === 'brown') {
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i];
+            data[i] *= 3.2;
+          }
+        } else if (type === 'pink') {
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+            b6 = white * 0.115926;
+          }
+        } else {
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        return buffer;
+      }
+
+      function startAmbientAudio(type) {
+        stopAmbientAudio();
+        if (type === 'off') {
+          audioStatusLabel.textContent = 'Off';
+          return;
+        }
+
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          const masterGain = audioCtx.createGain();
+          masterGain.gain.value = parseFloat(audioVolumeSlider.value);
+          masterGain.connect(audioCtx.destination);
+          audioGain = masterGain;
+          audioNodes.push(masterGain);
+
+          if (type === 'binaural') {
+            const merger = audioCtx.createChannelMerger(2);
+            const leftOsc = audioCtx.createOscillator();
+            const rightOsc = audioCtx.createOscillator();
+            const binauralGain = audioCtx.createGain();
+
+            leftOsc.type = 'sine';
+            rightOsc.type = 'sine';
+            leftOsc.frequency.value = 200;
+            rightOsc.frequency.value = 240; // 40Hz Gamma focus delta
+            binauralGain.gain.value = 0.35;
+
+            leftOsc.connect(merger, 0, 0);
+            rightOsc.connect(merger, 0, 1);
+            merger.connect(binauralGain);
+            binauralGain.connect(masterGain);
+
+            leftOsc.start();
+            rightOsc.start();
+            audioNodes.push(leftOsc, rightOsc, binauralGain, merger);
+          } else if (type === 'wind') {
+            const src = audioCtx.createBufferSource();
+            src.buffer = createNoiseBuffer(audioCtx, 'pink');
+            src.loop = true;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 380;
+            filter.Q.value = 1.8;
+
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            lfo.frequency.value = 0.14;
+            lfoGain.gain.value = 260;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+
+            src.connect(filter);
+            filter.connect(masterGain);
+            src.start();
+            lfo.start();
+            audioNodes.push(src, filter, lfo, lfoGain);
+          } else {
+            const src = audioCtx.createBufferSource();
+            src.buffer = createNoiseBuffer(audioCtx, type);
+            src.loop = true;
+
+            if (type === 'rain') {
+              const filter = audioCtx.createBiquadFilter();
+              filter.type = 'bandpass';
+              filter.frequency.value = 1050;
+              filter.Q.value = 0.45;
+              src.connect(filter);
+              filter.connect(masterGain);
+              audioNodes.push(filter);
+            } else if (type === 'brown') {
+              const filter = audioCtx.createBiquadFilter();
+              filter.type = 'lowpass';
+              filter.frequency.value = 420;
+              src.connect(filter);
+              filter.connect(masterGain);
+              audioNodes.push(filter);
+            } else {
+              src.connect(masterGain);
+            }
+            src.start();
+            audioNodes.push(src);
+          }
+
+          isAudioPlaying = true;
+          const labelMap = {
+            brown: 'Brown',
+            pink: 'Pink',
+            white: 'White',
+            rain: 'Rain',
+            wind: 'Wind',
+            binaural: '40Hz Binaural'
+          };
+          audioStatusLabel.textContent = `${labelMap[type] || type} playing`;
+        } catch {
+          audioStatusLabel.textContent = 'Unavailable';
+        }
+      }
+
+      document.querySelectorAll('.sound-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSound = btn.dataset.sound;
+          document.querySelectorAll('.sound-btn').forEach(b => {
+            const isWide = b.dataset.sound === 'binaural';
+            b.className = `${isWide ? 'col-span-3 sm:col-span-6 ' : ''}sound-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition`;
+          });
+          const isWide = selectedSound === 'binaural';
+          btn.className = `${isWide ? 'col-span-3 sm:col-span-6 ' : ''}sound-btn py-1.5 px-2 rounded-lg text-[11px] font-medium border border-indigo-500/60 bg-indigo-500/15 text-indigo-200 transition`;
+
+          if (selectedSound === 'off') {
+            stopAmbientAudio();
+            audioStatusLabel.textContent = 'Off';
+          } else if (!syncAudioWithTimer.checked || timerInterval) {
+            startAmbientAudio(selectedSound);
+          } else {
+            audioStatusLabel.textContent = 'Standby (starts w/ timer)';
+          }
+        });
+      });
+
+      audioVolumeSlider.addEventListener('input', () => {
+        if (audioGain) {
+          audioGain.gain.value = parseFloat(audioVolumeSlider.value);
+        }
+      });
+
+      // DAILY TOP 3 PRIORITIES
+      function renderTop3() {
+        const list = state.topPriorities[todayKey] || [];
+        top3Counter.textContent = `${list.length} / 3`;
+        const isFull = list.length >= 3;
+        top3Input.disabled = isFull;
+        top3AddBtn.disabled = isFull;
+        top3Input.placeholder = isFull
+          ? 'Top 3 locked in for today'
+          : 'Pin a non-negotiable priority...';
+
+        if (list.length === 0) {
+          top3List.innerHTML = `
+            <li class="text-center py-3 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              Pin up to 3 tasks that will make today a win.
+            </li>`;
+          return;
+        }
+
+        top3List.innerHTML = list.map((item, idx) => `
+          <li class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition ${
+            item.done
+              ? 'bg-emerald-500/10 border-emerald-500/30'
+              : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+          }">
+            <button data-toggle-top3="${item.id}" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+              <span class="w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${
+                item.done
+                  ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                  : 'border-amber-500/50 text-amber-300 text-[10px] font-mono font-bold'
+              }">
+                ${item.done ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : idx + 1}
+              </span>
+              <span class="text-sm font-medium truncate ${
+                item.done ? 'text-emerald-200 line-through decoration-emerald-500/60' : 'text-slate-100'
+              }">${escapeHtml(item.text)}</span>
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-focus-top3="${escapeHtml(item.text)}" class="text-slate-500 hover:text-indigo-400 p-1 transition" title="Send to Deep Work Timer">
+                <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+              </button>
+              <button data-delete-top3="${item.id}" class="text-slate-600 hover:text-rose-400 p-1 transition" title="Remove priority">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </li>
+        `).join('');
+
+        lucide.createIcons();
+      }
+
+      top3Form.addEventListener('submit', e => {
+        e.preventDefault();
+        const text = top3Input.value.trim();
+        if (!text) return;
+        const list = state.topPriorities[todayKey] || [];
+        if (list.length >= 3) {
+          showToast('Only 3 top priorities allowed per day.');
+          return;
+        }
+        state.topPriorities[todayKey] = [...list, { id: uid(), text, done: false }];
+        top3Input.value = '';
+        saveState();
+        renderTop3();
+        showToast('Priority pinned.');
+      });
+
+      top3List.addEventListener('click', e => {
+        const focusBtn = e.target.closest('[data-focus-top3]');
+        if (focusBtn) {
+          focusTaskInput.value = focusBtn.dataset.focusTop3;
+          focusTaskInput.focus();
+          showToast('Loaded into Deep Work Timer.');
+          return;
+        }
+
+        const toggleBtn = e.target.closest('[data-toggle-top3]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggleTop3;
+          state.topPriorities[todayKey] = (state.topPriorities[todayKey] || []).map(item =>
+            item.id === id ? { ...item, done: !item.done } : item
+          );
+          saveState();
+          renderTop3();
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-top3]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteTop3;
+          state.topPriorities[todayKey] = (state.topPriorities[todayKey] || []).filter(item => item.id !== id);
+          saveState();
+          renderTop3();
+        }
+      });
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.5);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 0.55);
+          });
+        } catch {}
+      }
+
+      function getCompletionPct(dateKey) {
+        const total = state.habits.length;
+        if (total === 0) return 0;
+        const completed = (state.habitCompletions[dateKey] || []).filter(id =>
+          state.habits.some(h => h.id === id)
+        ).length;
+        return Math.round((completed / total) * 100);
+      }
+
+      function getDeepWorkMinutes(dateKey) {
+        const logs = state.deepWorkLogs[dateKey] || [];
+        return logs.reduce((sum, item) => sum + Number(item.minutes || 0), 0);
+      }
+
+      function hasJournalOrMood(dateKey) {
+        const entry = state.journals[dateKey];
+        return Boolean(entry && (entry.mood || (entry.text && entry.text.trim().length > 0)));
+      }
+
+      function calculateStreak() {
+        if (state.habits.length === 0) return 0;
+        let streak = 0;
+        const cursor = new Date();
+        cursor.setHours(0, 0, 0, 0);
+
+        if (getCompletionPct(getDateKey(cursor)) < 80) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+
+        while (true) {
+          const key = getDateKey(cursor);
+          if (getCompletionPct(key) >= 80) {
+            streak += 1;
+            cursor.setDate(cursor.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function renderDashboard() {
+        currentDateLabel.textContent = formatDisplayDate(todayKey);
+
+        const mins = getDeepWorkMinutes(todayKey);
+        kpiDeepWork.textContent = `${(mins / 60).toFixed(1)}h`;
+
+        const streak = calculateStreak();
+        kpiStreak.textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
+
+        const pct = getCompletionPct(todayKey);
+        kpiCompletion.textContent = `${pct}%`;
+        kpiCompletion.className = `text-lg font-bold font-mono ${pct >= 80 ? 'text-emerald-400' : 'text-slate-200'}`;
+
+        const todayMood = state.journals[todayKey]?.mood;
+        if (todayMood) {
+          kpiMood.textContent = todayMood;
+          kpiMood.className = `text-base font-bold truncate ${MOOD_TEXT_COLORS[todayMood] || 'text-slate-200'}`;
+        } else {
+          kpiMood.textContent = 'Not set';
+          kpiMood.className = 'text-base font-bold text-slate-400 truncate';
+        }
+      }
+
+      // MOOD & JOURNAL LOGIC
+      function renderJournal() {
+        const entry = state.journals[selectedDateKey] || { mood: '', text: '', updatedAt: '' };
+        journalDateBadge.textContent = selectedDateKey === todayKey
+          ? 'Today'
+          : parseDateKey(selectedDateKey).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+        journalTextarea.value = entry.text || '';
+        journalSaveStatus.textContent = entry.updatedAt
+          ? `Last saved at ${entry.updatedAt}`
+          : 'Auto-saves as you type';
+
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+          const m = btn.dataset.mood;
+          if (m === entry.mood) {
+            btn.className = `mood-btn flex flex-col items-center gap-1 py-2 px-1 rounded-xl border transition ${MOOD_STYLES[m]}`;
+          } else {
+            btn.className = 'mood-btn flex flex-col items-center gap-1 py-2 px-1 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition';
+          }
+        });
+      }
+
+      function persistJournal(showNotification = false) {
+        const existing = state.journals[selectedDateKey] || { mood: '', text: '' };
+        const text = journalTextarea.value;
+        const updatedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        if (!existing.mood && text.trim() === '') {
+          delete state.journals[selectedDateKey];
+          journalSaveStatus.textContent = 'Auto-saves as you type';
+        } else {
+          state.journals[selectedDateKey] = {
+            mood: existing.mood,
+            text,
+            updatedAt
+          };
+          journalSaveStatus.textContent = `Saved at ${updatedAt}`;
+        }
+
+        saveState();
+        renderDashboard();
+        renderInsights();
+        renderCalendar(false);
+        if (showNotification) showToast('Journal entry saved.');
+      }
+
+      moodSelector.addEventListener('click', e => {
+        const btn = e.target.closest('.mood-btn');
+        if (!btn) return;
+        const mood = btn.dataset.mood;
+        const existing = state.journals[selectedDateKey] || { mood: '', text: '' };
+        const newMood = existing.mood === mood ? '' : mood;
+        const updatedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        if (!newMood && (!existing.text || existing.text.trim() === '')) {
+          delete state.journals[selectedDateKey];
+        } else {
+          state.journals[selectedDateKey] = {
+            mood: newMood,
+            text: existing.text || '',
+            updatedAt
+          };
+        }
+
+        saveState();
+        renderJournal();
+        renderDashboard();
+        renderInsights();
+        renderCalendar(false);
+        if (newMood) showToast(`Mood logged: ${newMood}`);
+      });
+
+      journalTextarea.addEventListener('input', () => {
+        journalSaveStatus.textContent = 'Saving...';
+        clearTimeout(journalDebounce);
+        journalDebounce = setTimeout(() => persistJournal(false), 500);
+      });
+
+      saveJournalBtn.addEventListener('click', () => {
+        clearTimeout(journalDebounce);
+        persistJournal(true);
+      });
+
+      // TIMER LOGIC
+      function updateTimerUI() {
+        const m = Math.floor(timerRemainingSeconds / 60);
+        const s = timerRemainingSeconds % 60;
+        const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        timerDisplay.textContent = formatted;
+
+        const progress = timerTotalSeconds > 0 ? timerRemainingSeconds / timerTotalSeconds : 0;
+        const offset = RING_CIRCUMFERENCE * (1 - progress);
+        timerRing.style.strokeDasharray = RING_CIRCUMFERENCE;
+        timerRing.style.strokeDashoffset = offset;
+        timerRing.setAttribute('stroke', isBreakMode ? '#10b981' : '#6366f1');
+
+        document.title = timerInterval
+          ? `${formatted} • ApexFocus`
+          : 'ApexFocus — Personal Discipline & Deep Work';
+      }
+
+      function setPreset(minutes, label, breakFlag) {
+        stopTimer();
+        timerTotalSeconds = minutes * 60;
+        timerRemainingSeconds = timerTotalSeconds;
+        currentModeLabel = label;
+        isBreakMode = breakFlag;
+        timerModeBadge.textContent = label;
+        timerModeBadge.className = breakFlag
+          ? 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
+          : 'text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20';
+        timerStatusText.textContent = breakFlag ? 'Ready to recharge' : 'Ready to focus';
+        updateTimerUI();
+      }
+
+      function startTimer() {
+        if (timerInterval || timerRemainingSeconds <= 0) return;
+        startTimerBtn.classList.add('hidden');
+        startTimerBtn.classList.remove('flex');
+        pauseTimerBtn.classList.remove('hidden');
+        pauseTimerBtn.classList.add('flex');
+        pauseTimerBtn.disabled = false;
+        timerStatusText.textContent = isBreakMode ? 'Taking a break...' : 'In deep focus...';
+
+        if (syncAudioWithTimer.checked && selectedSound !== 'off' && !isAudioPlaying) {
+          startAmbientAudio(selectedSound);
+        }
+
+        timerInterval = setInterval(() => {
+          timerRemainingSeconds -= 1;
+          if (timerRemainingSeconds <= 0) {
+            timerRemainingSeconds = 0;
+            updateTimerUI();
+            handleTimerComplete();
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+        updateTimerUI();
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        startTimerBtn.classList.remove('hidden');
+        startTimerBtn.classList.add('flex');
+        pauseTimerBtn.classList.add('hidden');
+        pauseTimerBtn.classList.remove('flex');
+
+        if (syncAudioWithTimer.checked && selectedSound !== 'off' && isAudioPlaying) {
+          stopAmbientAudio();
+          audioStatusLabel.textContent = 'Paused w/ timer';
+        }
+        updateTimerUI();
+      }
+
+      function resetTimer() {
+        stopTimer();
+        timerRemainingSeconds = timerTotalSeconds;
+        timerStatusText.textContent = isBreakMode ? 'Ready to recharge' : 'Ready to focus';
+        updateTimerUI();
+      }
+
+      function logDeepWorkSession(minutes) {
+        if (minutes <= 0) return;
+        const task = focusTaskInput.value.trim() || `${currentModeLabel} Session`;
+        const completedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        if (!state.deepWorkLogs[todayKey]) state.deepWorkLogs[todayKey] = [];
+        state.deepWorkLogs[todayKey].unshift({
+          id: uid(),
+          task,
+          minutes,
+          completedAt
+        });
+        saveState();
+        renderSessionLog();
+        renderDashboard();
+        renderInsights();
+        renderCalendar(false);
+        showToast(`Logged ${minutes} min: ${task}`);
+      }
+
+      function handleTimerComplete() {
+        stopTimer();
+        playChime();
+        const minutes = Math.round(timerTotalSeconds / 60);
+        if (!isBreakMode) {
+          logDeepWorkSession(minutes);
+          timerStatusText.textContent = 'Session completed & logged!';
+        } else {
+          timerStatusText.textContent = 'Break over — ready to focus!';
+          showToast('Break complete! Back to work.');
+        }
+        timerRemainingSeconds = timerTotalSeconds;
+        updateTimerUI();
+      }
+
+      function renderSessionLog() {
+        const logs = state.deepWorkLogs[todayKey] || [];
+        const totalMin = getDeepWorkMinutes(todayKey);
+        todayLogTotal.textContent = totalMin >= 60
+          ? `${(totalMin / 60).toFixed(1)}h (${totalMin}m)`
+          : `${totalMin} min`;
+
+        if (logs.length === 0) {
+          sessionLogList.innerHTML = `
+            <div class="text-center py-6 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              No deep work sessions logged today yet.
+            </div>`;
+          return;
+        }
+
+        sessionLogList.innerHTML = logs.map(log => `
+          <div class="flex items-center justify-between gap-3 bg-slate-950/70 border border-slate-800/90 rounded-xl px-3.5 py-2.5">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-slate-200 truncate">${escapeHtml(log.task)}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(log.completedAt)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-mono font-semibold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">
+                +${log.minutes}m
+              </span>
+              <button data-delete-log="${log.id}" class="text-slate-600 hover:text-rose-400 transition p-1" title="Remove log">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        lucide.createIcons();
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preset-btn').forEach(b => {
+            b.className = 'preset-btn py-2 px-3 rounded-lg text-xs font-medium border border-slate-800 bg-slate-950/60 text-slate-300 hover:bg-slate-800 transition';
+          });
+          const isBreak = btn.dataset.isBreak === 'true';
+          btn.className = isBreak
+            ? 'preset-btn py-2 px-3 rounded-lg text-xs font-medium border border-emerald-500/60 bg-emerald-500/15 text-emerald-200 transition'
+            : 'preset-btn py-2 px-3 rounded-lg text-xs font-medium border border-indigo-500/60 bg-indigo-500/15 text-indigo-200 transition';
+          setPreset(Number(btn.dataset.preset), btn.dataset.label, isBreak);
+        });
+      });
+
+      setCustomTimeBtn.addEventListener('click', () => {
+        const val = parseInt(customMinutesInput.value, 10);
+        if (!val || val < 1 || val > 240) {
+          showToast('Enter a duration between 1 and 240 minutes.');
+          return;
+        }
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.className = 'preset-btn py-2 px-3 rounded-lg text-xs font-medium border border-slate-800 bg-slate-950/60 text-slate-300 hover:bg-slate-800 transition';
+        });
+        setPreset(val, 'Custom', false);
+        customMinutesInput.value = '';
+        showToast(`Timer set to ${val} minutes.`);
+      });
+
+      startTimerBtn.addEventListener('click', startTimer);
+      pauseTimerBtn.addEventListener('click', () => {
+        stopTimer();
+        timerStatusText.textContent = 'Paused';
+      });
+      resetTimerBtn.addEventListener('click', resetTimer);
+      completeNowBtn.addEventListener('click', () => {
+        if (isBreakMode) {
+          showToast('Switch to a Deep Work or Pomodoro mode to log hours.');
+          return;
+        }
+        const elapsedSec = timerTotalSeconds - timerRemainingSeconds;
+        const minsToLog = elapsedSec >= 60
+          ? Math.round(elapsedSec / 60)
+          : Math.round(timerTotalSeconds / 60);
+        stopTimer();
+        logDeepWorkSession(minsToLog);
+        timerRemainingSeconds = timerTotalSeconds;
+        timerStatusText.textContent = 'Session logged!';
+        updateTimerUI();
+      });
+
+      sessionLogList.addEventListener('click', e => {
+        const delBtn = e.target.closest('[data-delete-log]');
+        if (!delBtn) return;
+        const id = delBtn.dataset.deleteLog;
+        state.deepWorkLogs[todayKey] = (state.deepWorkLogs[todayKey] || []).filter(item => item.id !== id);
+        saveState();
+        renderSessionLog();
+        renderDashboard();
+        renderInsights();
+        renderCalendar(false);
+      });
+
+      // ROUTINE FILTER & HABIT TRACKER LOGIC
+      routineFilterTabs.addEventListener('click', e => {
+        const tab = e.target.closest('.routine-tab');
+        if (!tab) return;
+        activeRoutineFilter = tab.dataset.filter;
+        document.querySelectorAll('.routine-tab').forEach(t => {
+          t.className = 'routine-tab py-1.5 px-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+        });
+        tab.className = 'routine-tab py-1.5 px-2 rounded-lg text-xs font-medium bg-slate-800 text-white transition';
+        renderHabits();
+      });
+
+      function renderHabits() {
+        const completedIds = state.habitCompletions[todayKey] || [];
+        const total = state.habits.length;
+        const doneCount = state.habits.filter(h => completedIds.includes(h.id)).length;
+        const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+        habitProgressLabel.textContent = `${doneCount} of ${total} completed`;
+        habitProgressPct.textContent = `${pct}%`;
+        habitProgressBar.style.width = `${pct}%`;
+
+        const visibleHabits = activeRoutineFilter === 'All'
+          ? state.habits
+          : state.habits.filter(h => (h.category || 'Morning') === activeRoutineFilter);
+
+        if (visibleHabits.length === 0) {
+          habitList.innerHTML = `
+            <li class="text-center py-6 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              ${activeRoutineFilter === 'All'
+                ? 'No habits yet. Add your first daily non-negotiable below.'
+                : `No habits in the ${escapeHtml(activeRoutineFilter)} block yet.`}
+            </li>`;
+          return;
+        }
+
+        habitList.innerHTML = visibleHabits.map(habit => {
+          const isDone = completedIds.includes(habit.id);
+          const cat = habit.category || 'Morning';
+          const badgeCls = CATEGORY_BADGES[cat] || CATEGORY_BADGES['Morning'];
+          return `
+            <li class="group flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl border transition ${
+              isDone
+                ? 'bg-emerald-500/10 border-emerald-500/30'
+                : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+            }">
+              <button data-toggle-habit="${habit.id}" class="flex items-center gap-3 flex-1 text-left min-w-0">
+                <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                  isDone
+                    ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                    : 'border-slate-600 group-hover:border-emerald-400'
+                }">
+                  ${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                </span>
+                <span class="text-sm font-medium truncate ${
+                  isDone ? 'text-emerald-200 line-through decoration-emerald-500/60' : 'text-slate-200'
+                }">${escapeHtml(habit.name)}</span>
+              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="hidden sm:inline-block text-[10px] font-medium px-2 py-0.5 rounded-md border ${badgeCls}">
+                  ${escapeHtml(cat)}
+                </span>
+                <button data-delete-habit="${habit.id}" class="text-slate-600 hover:text-rose-400 opacity-70 sm:opacity-0 group-hover:opacity-100 transition p-1" title="Delete habit">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </li>
+          `;
+        }).join('');
+
+        lucide.createIcons();
+      }
+
+      habitList.addEventListener('click', e => {
+        const toggleBtn = e.target.closest('[data-toggle-habit]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggleHabit;
+          const list = state.habitCompletions[todayKey] || [];
+          if (list.includes(id)) {
+            state.habitCompletions[todayKey] = list.filter(x => x !== id);
+          } else {
+            state.habitCompletions[todayKey] = [...list, id];
+          }
+          saveState();
+          renderHabits();
+          renderDashboard();
+          renderInsights();
+          renderCalendar(false);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-habit]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteHabit;
+          state.habits = state.habits.filter(h => h.id !== id);
+          Object.keys(state.habitCompletions).forEach(k => {
+            state.habitCompletions[k] = state.habitCompletions[k].filter(x => x !== id);
+          });
+          saveState();
+          renderHabits();
+          renderDashboard();
+          renderInsights();
+          renderCalendar(false);
+          showToast('Habit deleted.');
+        }
+      });
+
+      addHabitForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = newHabitInput.value.trim();
+        const category = newHabitCategory.value || 'Morning';
+        if (!name) return;
+        state.habits.push({ id: uid(), name, category });
+        newHabitInput.value = '';
+        saveState();
+        renderHabits();
+        renderDashboard();
+        renderInsights();
+        renderCalendar(false);
+        showToast(`Added to ${category} routine.`);
+      });
+
+      // CALENDAR & PLANNER LOGIC
+      function renderCalendar(syncJournal = true) {
+        const year = viewDate.getFullYear();
+        const month = viewDate.getMonth();
+        calendarMonthLabel.textContent = viewDate.toLocaleDateString(undefined, {
+          month: 'long',
+          year: 'numeric'
+        });
+
+        const firstDayOfWeek = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let cellsHtml = '';
+
+        for (let i = 0; i < firstDayOfWeek; i++) {
+          cellsHtml += `<div class="h-12 rounded-xl bg-transparent"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const isToday = key === todayKey;
+          const isSelected = key === selectedDateKey;
+          const hasDiscipline = getCompletionPct(key) >= 80;
+          const hasDeepWork = getDeepWorkMinutes(key) > 0;
+          const hasEvents = (state.events[key] || []).length > 0;
+          const hasJournal = hasJournalOrMood(key);
+
+          cellsHtml += `
+            <button data-date="${key}" class="relative h-12 rounded-xl border text-sm font-medium flex flex-col items-center justify-center gap-1 transition ${
+              isSelected
+                ? 'bg-indigo-600/25 border-indigo-500 text-white shadow-inner'
+                : isToday
+                  ? 'bg-slate-800/80 border-emerald-500/60 text-emerald-300 hover:bg-slate-800'
+                  : 'bg-slate-950/60 border-slate-800/80 text-slate-300 hover:bg-slate-800/70 hover:border-slate-700'
+            }">
+              <span class="leading-none">${day}</span>
+              <div class="flex items-center gap-1 h-1.5">
+                ${hasDiscipline ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+                ${hasDeepWork ? '<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>' : ''}
+                ${hasEvents ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : ''}
+                ${hasJournal ? '<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>' : ''}
+              </div>
+            </button>
+          `;
+        }
+
+        calendarGrid.innerHTML = cellsHtml;
+        renderSelectedDateEvents();
+        if (syncJournal) renderJournal();
+      }
+
+      function renderSelectedDateEvents() {
+        selectedDateHeading.textContent = selectedDateKey === todayKey
+          ? `Today — ${formatDisplayDate(selectedDateKey)}`
+          : formatDisplayDate(selectedDateKey);
+
+        const dwMins = getDeepWorkMinutes(selectedDateKey);
+        const pct = getCompletionPct(selectedDateKey);
+        const mood = state.journals[selectedDateKey]?.mood;
+        const statsParts = [];
+        if (mood) statsParts.push(mood);
+        if (dwMins > 0) statsParts.push(`${(dwMins / 60).toFixed(1)}h focus`);
+        if (pct > 0) statsParts.push(`${pct}% habits`);
+        selectedDateStats.textContent = statsParts.join(' • ');
+
+        const events = (state.events[selectedDateKey] || []).slice().sort((a, b) =>
+          (a.time || '').localeCompare(b.time || '')
+        );
+
+        if (events.length === 0) {
+          eventList.innerHTML = `
+            <div class="text-center py-5 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              No time-blocked tasks for this date yet.
+            </div>`;
+          return;
+        }
+
+        eventList.innerHTML = events.map(ev => `
+          <div class="group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition ${
+            ev.done
+              ? 'bg-slate-950/40 border-slate-800/60 opacity-70'
+              : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+          }">
+            <button data-toggle-event="${ev.id}" class="flex items-center gap-3 flex-1 text-left min-w-0">
+              <span class="w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${
+                ev.done
+                  ? 'bg-indigo-500 border-indigo-500 text-white'
+                  : 'border-slate-600 group-hover:border-indigo-400'
+              }">
+                ${ev.done ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+              </span>
+              <span class="text-xs font-mono font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 shrink-0">
+                ${escapeHtml(formatTime12(ev.time))}
+              </span>
+              <span class="text-sm text-slate-200 truncate ${ev.done ? 'line-through text-slate-500' : ''}">
+                ${escapeHtml(ev.title)}
+              </span>
+            </button>
+            <button data-delete-event="${ev.id}" class="text-slate-600 hover:text-rose-400 transition p-1" title="Delete event">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+
+        lucide.createIcons();
+      }
+
+      calendarGrid.addEventListener('click', e => {
+        const cell = e.target.closest('[data-date]');
+        if (!cell) return;
+        selectedDateKey = cell.dataset.date;
+        renderCalendar(true);
+      });
+
+      prevMonthBtn.addEventListener('click', () => {
+        viewDate.setMonth(viewDate.getMonth() - 1);
+        renderCalendar(false);
+      });
+
+      nextMonthBtn.addEventListener('click', () => {
+        viewDate.setMonth(viewDate.getMonth() + 1);
+        renderCalendar(false);
+      });
+
+      todayBtn.addEventListener('click', () => {
+        viewDate = new Date();
+        viewDate.setDate(1);
+        selectedDateKey = todayKey;
+        renderCalendar(true);
+      });
+
+      addEventForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const title = eventTitleInput.value.trim();
+        const time = eventTimeInput.value || '09:00';
+        if (!title) return;
+
+        if (!state.events[selectedDateKey]) state.events[selectedDateKey] = [];
+        state.events[selectedDateKey].push({
+          id: uid(),
+          time,
+          title,
+          done: false
+        });
+        eventTitleInput.value = '';
+        saveState();
+        renderCalendar(false);
+        showToast('Time block added.');
+      });
+
+      eventList.addEventListener('click', e => {
+        const toggleBtn = e.target.closest('[data-toggle-event]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggleEvent;
+          state.events[selectedDateKey] = (state.events[selectedDateKey] || []).map(ev =>
+            ev.id === id ? { ...ev, done: !ev.done } : ev
+          );
+          saveState();
+          renderSelectedDateEvents();
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-event]');
+        if (delBtn) {
+          const id = delBtn.dataset.deleteEvent;
+          state.events[selectedDateKey] = (state.events[selectedDateKey] || []).filter(ev => ev.id !== id);
+          saveState();
+          renderCalendar(false);
+        }
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Initialize app
+      renderDashboard();
+      renderInsights();
+      renderTop3();
+      updateTimerUI();
+      renderSessionLog();
+      renderHabits();
+      renderCalendar(true);
+      lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
